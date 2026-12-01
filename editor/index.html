@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snack Station Menu Editor</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/brand/favicon.png">
+  <!-- Short link for the client. The real editor is the Google Apps Script web app below.
+       If the editor is ever redeployed with a NEW link, update EDITOR_URL here and republish. -->
+  <meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbxucBIP8cRQf9RRq7N_IBLjopdR9LWQxTgzp9iDRRaUjoEN3WtnfsA4v7vOhBwrpLAbFA/exec">
+  <style>
+    :root { --bg: #f4f2ee; --text: #1a1a1a; --muted: #555; --brand: #c8201e; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg);
+           color: var(--text); font: 18px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; padding: 16px; }
+    img { width: 160px; height: auto; }
+    a { color: var(--brand); font-weight: 600; }
+    p { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="../assets/brand/logo-small.png" alt="Snack Station">
+    <h1>Opening the Menu Editor…</h1>
+    <p>If it doesn't open, <a id="go" href="https://script.google.com/macros/s/AKfycbxucBIP8cRQf9RRq7N_IBLjopdR9LWQxTgzp9iDRRaUjoEN3WtnfsA4v7vOhBwrpLAbFA/exec">tap here</a>.</p>
+  </main>
+  <script>location.replace(document.getElementById("go").href);</script>
+</body>
+</html>
