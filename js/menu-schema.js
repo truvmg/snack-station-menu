@@ -70,6 +70,9 @@ window.MENU_SCHEMA = /* SCHEMA-JSON-START */ {
     "tickerPrice": 12,
     "tickerMin": 1,
     "tickerMax": 8,
+    "promoName": 32,
+    "promoMax": 6,
+    "promoShowingMax": 3,
     "tvMax": 3
   },
   "statuses": ["Active", "Sold Out", "Hidden"],
