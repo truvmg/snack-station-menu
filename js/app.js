@@ -868,16 +868,6 @@ function renderPizzaBoard(container, items) {
 // ----------------------------------------------------------------------------
 // BOARD 2: PLATTERS & FAVORITES (MATCHING PHYSICAL SIGN WITH RICH PHOTOGRAPHY)
 // ----------------------------------------------------------------------------
-// Pasta box lists come from comma-separated Settings. Toppings like "Shrimp +$8.00" show the
-// price in yellow; a bare number after the name ("Shrimp 8") gets the +$ added.
-function pastaList(key, withPrice) {
-  return setting(key).split(",").map(s => s.trim()).filter(Boolean).map(s => {
-    if (!withPrice) return `<li>${escapeHTML(s)}</li>`;
-    const m = /^(.*?)\s*\+?\s*\$?\s*(\d+(?:\.\d{1,2})?)$/.exec(s);
-    if (!m || !m[1]) return `<li>${escapeHTML(s)}</li>`;
-    return `<li>${escapeHTML(m[1])} <b>+$${parseFloat(m[2]).toFixed(2)}</b></li>`;
-  }).join("");
-}
 
 function renderPlattersBoard(container, items) {
   container.className = "menu-board board-layout-platters";
@@ -887,6 +877,7 @@ function renderPlattersBoard(container, items) {
   const burgers = sectionItems(items, "burgers");
   const sandwiches = sectionItems(items, "sandwiches");
   const tacos = sectionItems(items, "tacos");
+  const pasta = sectionItems(items, "pasta");
 
   // Photo caption follows the Deluxe Burger's live price from the sheet.
   const deluxe = items.find(i => (i.ItemName || "").toLowerCase().includes("deluxe burger"));
@@ -957,7 +948,7 @@ function renderPlattersBoard(container, items) {
       </section>
     </div>
 
-    <!-- Col 3: Sandwiches/Wraps, Chef's Picks & Add a Drink -->
+    <!-- Col 3: Sandwiches/Wraps, Chef's Pick photo & Pasta -->
     <div class="platters-col">
       <section class="menu-column" style="flex: 1.1;">
         <div class="category-header-wrap header-with-food-badge">
@@ -969,25 +960,22 @@ function renderPlattersBoard(container, items) {
         <div class="items-list" id="sandwiches-list"></div>
       </section>
 
-      <!-- Chef's Picks Showcase Photos above Add A Drink -->
+      <!-- Chef's Pick photo above Pasta -->
       <div class="board-feature-image-card" style="height: 100px;">
         <img src="assets/food/cuban_sandwich.jpg" alt="Chef's Pick Authentic Cuban Sandwich" class="board-feature-img">
         <div class="feature-tag">⭐ CHEF'S PICK • AUTHENTIC CUBAN SANDWICH</div>
       </div>
 
-      <!-- Pasta: build your own (noodle + sauce, then an optional topping). All text comes from Settings. -->
-      <div class="pasta-card" style="flex: 1.15;">
-        <div class="pasta-title">
-          <div class="brush-banner banner-yellow"><h3 class="brush-banner-text">PASTA</h3></div>
-          <span class="pasta-price">${escapeHTML(setting("PastaPrice"))}</span>
+      <section class="menu-column" style="flex: 1.15;">
+        <div class="category-header-wrap header-with-food-badge">
+          <div class="header-title-group">
+            <span class="header-food-badge header-emoji-badge" role="img" aria-label="Pasta">🍝</span>
+            <div class="brush-banner banner-yellow"><h2 class="brush-banner-text">PASTA</h2></div>
+          </div>
+          <span class="sub-note">Pick a noodle &amp; a sauce</span>
         </div>
-        <div class="pasta-sub">BUILD YOUR OWN: PICK A NOODLE &amp; A SAUCE</div>
-        <div class="pasta-groups">
-          <div class="pasta-group"><span class="pasta-label">NOODLES</span><ul>${pastaList("PastaNoodles")}</ul></div>
-          <div class="pasta-group"><span class="pasta-label">SAUCE</span><ul>${pastaList("PastaSauces")}</ul></div>
-          <div class="pasta-group pasta-toppings"><span class="pasta-label">ADD A TOPPING</span><ul>${pastaList("PastaToppings", true)}</ul></div>
-        </div>
-      </div>
+        <div class="items-list" id="pasta-list"></div>
+      </section>
     </div>
   `;
 
@@ -996,6 +984,7 @@ function renderPlattersBoard(container, items) {
   populateList(document.getElementById("dominican-list"), dominican);
   populateList(document.getElementById("tacos-list"), tacos);
   populateList(document.getElementById("sandwiches-list"), sandwiches);
+  populateList(document.getElementById("pasta-list"), pasta);
 }
 
 // ----------------------------------------------------------------------------

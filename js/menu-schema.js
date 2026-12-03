@@ -43,7 +43,9 @@ window.MENU_SCHEMA = /* SCHEMA-JSON-START */ {
         { "id": "tacos", "label": "Tacos & Quesadillas", "category": "Tacos & Quesadillas", "min": 2, "max": 6,
           "match": [{ "catHas": "taco" }, { "catHas": "quesadilla" }] },
         { "id": "sandwiches", "label": "Sandwiches & Wraps", "category": "Sandwiches", "min": 2, "max": 6,
-          "match": [{ "cat": "sandwiches" }, { "catHas": "sandwich", "nameNot": "burger" }, { "catHas": "wrap" }] }
+          "match": [{ "cat": "sandwiches" }, { "catHas": "sandwich", "nameNot": "burger" }, { "catHas": "wrap" }] },
+        { "id": "pasta", "label": "Pasta", "category": "Pasta", "min": 2, "max": 7,
+          "match": [{ "catHas": "pasta" }] }
       ]
     },
     {
@@ -86,10 +88,6 @@ window.MENU_SCHEMA = /* SCHEMA-JSON-START */ {
     { "key": "ExtraProteinPrice", "label": "Add extra whey protein", "group": "Add-ons", "type": "price", "default": "+$1.50" },
     { "key": "SeedsOatsPrice", "label": "Add chia seeds, flax & oats", "group": "Add-ons", "type": "price", "default": "+$1.00" },
     { "key": "ToppingPrice", "label": "Pizza topping (each)", "group": "Add-ons", "type": "price", "default": "$2.50" },
-    { "key": "PastaPrice", "label": "Pasta price", "group": "Pasta", "type": "price", "default": "$15.00" },
-    { "key": "PastaNoodles", "label": "Pasta noodles (separate with commas)", "group": "Pasta", "type": "text", "max": 80, "default": "Penne, Spaghetti, Fettuccine" },
-    { "key": "PastaSauces", "label": "Pasta sauces (separate with commas)", "group": "Pasta", "type": "text", "max": 80, "default": "Vodka, Marinara, Alfredo" },
-    { "key": "PastaToppings", "label": "Pasta toppings with prices (separate with commas)", "group": "Pasta", "type": "text", "max": 160, "default": "Grilled Chicken +$6.00, Breaded Chicken +$7.00, Shrimp +$8.00, Salmon +$10.00, Churrasco +$12.00" },
     { "key": "EmpanadaPrice", "label": "Empanada deal", "group": "Empanadas", "type": "text", "max": 16, "default": "2 for $5.00" },
     { "key": "EmpanadaFlavors", "label": "Empanada flavors (separate with commas)", "group": "Empanadas", "type": "text", "max": 80, "default": "Chicken, Beef, Cheese, Ham & Cheese, Pizza" },
     { "key": "WeatherCity", "label": "City name under the weather", "group": "Store location", "type": "text", "max": 20, "default": "NEW YORK, NY" },
