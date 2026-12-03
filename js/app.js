@@ -202,7 +202,19 @@ function saveMenuCache() {
 
 function setting(name) {
   const v = state.settings[name];
-  return v !== undefined && v !== "" ? v : DEFAULT_SETTINGS[name];
+  if (v === undefined || v === "") return DEFAULT_SETTINGS[name];
+  return formatSettingPrice(name, v);
+}
+
+// Extra prices typed as a bare number ("1.75") still show with "$" on the TV,
+// and with "+$" for add-ons whose default starts with "+". Text is left as is.
+function formatSettingPrice(name, v) {
+  const def = window.MENU_SCHEMA.settings.find(s => s.key === name);
+  if (!def || def.type !== "price") return v;
+  const m = /^(\+)?\s*\$?\s*(\d+(?:\.\d{1,2})?)\s*(ea)?$/i.exec(String(v).trim());
+  if (!m) return v;
+  const plus = m[1] || String(def.default || "").startsWith("+") ? "+" : "";
+  return `${plus}$${parseFloat(m[2]).toFixed(2)}${m[3] ? " ea" : ""}`;
 }
 
 function initUrlParameters() {
