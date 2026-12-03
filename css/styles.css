@@ -1914,3 +1914,19 @@ kbd {
 /* Bigger board title at the top left (2026-11-23) */
 .header-left        { max-width: 700px !important; }
 .board-headline     { font-size: 2.8rem !important; }
+
+/* Pasta box (Platters board, bottom right): big readable lists, scrolls in sync if it ever overflows */
+.pasta-card { background: linear-gradient(135deg, rgba(220, 38, 38, 0.15) 0%, rgba(250, 204, 21, 0.1) 100%);
+  border: 2px dashed rgba(250, 204, 21, 0.4); border-radius: 12px; padding: 0.45rem 0.75rem;
+  display: flex; flex-direction: column; gap: 0.35rem; min-height: 0; overflow: hidden; }
+.pasta-title { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.pasta-title .brush-banner-text { font-size: 1.6rem; }
+.pasta-price { font-family: var(--font-mono); font-size: 2.1rem; font-weight: 900; color: #FACC15; white-space: nowrap; }
+.pasta-sub { font-size: 1.1rem; font-weight: 800; color: #FACC15; letter-spacing: 0.02em; }
+.pasta-groups { display: flex; flex-direction: column; gap: 0.45rem; min-height: 0; }
+.pasta-group { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr); align-items: start; gap: 0.5rem; }
+.pasta-label { font-size: 1rem; font-weight: 900; color: #A7F3D0; padding-top: 0.3rem; letter-spacing: 0.04em; }
+.pasta-group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.3rem 0.4rem; }
+.pasta-group li { font-size: 1.6rem; font-weight: 800; color: #FFFFFF; line-height: 1.15;
+  background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 8px; padding: 0.2rem 0.55rem; }
+.pasta-group li b { color: #FACC15; font-family: var(--font-mono); }

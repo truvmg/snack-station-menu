@@ -868,12 +868,15 @@ function renderPizzaBoard(container, items) {
 // ----------------------------------------------------------------------------
 // BOARD 2: PLATTERS & FAVORITES (MATCHING PHYSICAL SIGN WITH RICH PHOTOGRAPHY)
 // ----------------------------------------------------------------------------
-// The drink choices shown big in the Add a Drink box come from the "Add a Drink" deal in the
-// ticker (e.g. "Ice Cold Coca-Cola, Sprite, or Fanta for only"), so they follow the sheet.
-function drinkChoicesText() {
-  const deal = (state.ticker || []).find(t => /drink/i.test(t.label || ""));
-  const text = deal && String(deal.text || "").replace(/\s*(for\s+)?only\s*$/i, "").trim();
-  return text || "Ice Cold 2L or Can Soda";
+// Pasta box lists come from comma-separated Settings. Toppings like "Shrimp +$8.00" show the
+// price in yellow; a bare number after the name ("Shrimp 8") gets the +$ added.
+function pastaList(key, withPrice) {
+  return setting(key).split(",").map(s => s.trim()).filter(Boolean).map(s => {
+    if (!withPrice) return `<li>${escapeHTML(s)}</li>`;
+    const m = /^(.*?)\s*\+?\s*\$?\s*(\d+(?:\.\d{1,2})?)$/.exec(s);
+    if (!m || !m[1]) return `<li>${escapeHTML(s)}</li>`;
+    return `<li>${escapeHTML(m[1])} <b>+$${parseFloat(m[2]).toFixed(2)}</b></li>`;
+  }).join("");
 }
 
 function renderPlattersBoard(container, items) {
@@ -972,37 +975,17 @@ function renderPlattersBoard(container, items) {
         <div class="feature-tag">⭐ CHEF'S PICK • AUTHENTIC CUBAN SANDWICH</div>
       </div>
 
-      <!-- Add A Drink Callout with Meal Deal & Food Photos -->
-      <div class="add-drink-callout-card" style="flex: 1.15;">
-        <div class="add-drink-title">
-          <div class="brush-banner banner-yellow"><h3 class="brush-banner-text" style="font-size: 1.25rem;">ADD A DRINK</h3></div>
-          <span class="drink-price">${escapeHTML(setting("DrinkPrice"))}</span>
+      <!-- Pasta: build your own (noodle + sauce, then an optional topping). All text comes from Settings. -->
+      <div class="pasta-card" style="flex: 1.15;">
+        <div class="pasta-title">
+          <div class="brush-banner banner-yellow"><h3 class="brush-banner-text">PASTA</h3></div>
+          <span class="pasta-price">${escapeHTML(setting("PastaPrice"))}</span>
         </div>
-        <div class="drink-sub" style="font-size: 0.85rem; font-weight: 800; color: #FACC15; margin: 0.15rem 0;">PAIR WITH ANY MEAL</div>
-        <div class="drink-choices">${escapeHTML(drinkChoicesText())}</div>
-
-        <!-- 4 Visual Showcase Cards: Deal Offered + Food Selections -->
-        <div class="drink-food-visuals-grid">
-          <div class="drink-visual-card">
-            <img src="assets/food/combo1.jpg" alt="Meal &amp; 2L Soda Deal" class="drink-visual-img">
-            <div class="drink-visual-tag">MEAL + 2L DEAL</div>
-          </div>
-          <div class="drink-visual-card">
-            <img src="assets/food/sodas_ice_cold.jpg" alt="Ice Cold 2L &amp; Cans" class="drink-visual-img">
-            <div class="drink-visual-tag">ICE COLD SODA</div>
-          </div>
-          <div class="drink-visual-card">
-            <img src="assets/food/deluxe_burger_pure.jpg" alt="Deluxe Burger" class="drink-visual-img">
-            <div class="drink-visual-tag">DELUXE BURGER</div>
-          </div>
-          <div class="drink-visual-card">
-            <img src="assets/food/tacos_quesadillas.jpg" alt="Street Tacos &amp; Quesadillas" class="drink-visual-img">
-            <div class="drink-visual-tag">STREET TACOS</div>
-          </div>
-        </div>
-
-        <div class="drink-desc" style="font-size: 0.70rem; color: #E2E8F0; font-weight: 700; line-height: 1.2;">
-          Pair with any Platter, Burger, Tacos, or Sandwich • Ice Cold 2L or Can Soda
+        <div class="pasta-sub">BUILD YOUR OWN: PICK A NOODLE &amp; A SAUCE</div>
+        <div class="pasta-groups">
+          <div class="pasta-group"><span class="pasta-label">NOODLES</span><ul>${pastaList("PastaNoodles")}</ul></div>
+          <div class="pasta-group"><span class="pasta-label">SAUCE</span><ul>${pastaList("PastaSauces")}</ul></div>
+          <div class="pasta-group pasta-toppings"><span class="pasta-label">ADD A TOPPING</span><ul>${pastaList("PastaToppings", true)}</ul></div>
         </div>
       </div>
     </div>
