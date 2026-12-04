@@ -142,4 +142,85 @@ window.MENU_SCHEMA_sectionOf = function (item, schema) {
   return null;
 };
 
+// ============================================================================
+// DAY SPECIALS: when an item's special price (or a ticker deal) applies.
+// Schedule text, as the editor writes it (Schedule column):
+//   "Tue"  |  "Tue,Thu"  |  "2026-12-24"  |  "2026-12-24 to 2026-12-26"  |  "Tue,Thu; 2026-12-01 to 2026-12-31"
+// Days repeat every week; dates limit it to a range (one date = that day only). Both = those days inside the range.
+// Plain ES5 so the editor and Validate.gs can share it; Validate.gs keeps an identical copy (SS_parseSchedule).
+// ============================================================================
+window.MENU_SCHEMA_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+window.MENU_SCHEMA_DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+// { days: [0-6, Sunday = 0], from: "YYYY-MM-DD" or "", to: "YYYY-MM-DD" or "" };
+// null for an empty schedule; false when the text can't be read.
+window.MENU_SCHEMA_parseSchedule = function (text) {
+  var t = String(text || "").trim();
+  if (!t) return null;
+  var out = { days: [], from: "", to: "" };
+  var short = window.MENU_SCHEMA_DAYS.map(function (d) { return d.toLowerCase(); });
+  var parts = t.split(";");
+  for (var p = 0; p < parts.length; p++) {
+    var part = parts[p].trim();
+    if (!part) continue;
+    var range = /^(\d{4}-\d{2}-\d{2})(?:\s*(?:to|-|–)\s*(\d{4}-\d{2}-\d{2}))?$/i.exec(part);
+    if (range) {
+      if (out.from) return false;
+      out.from = range[1];
+      out.to = range[2] || range[1];
+      if (out.to < out.from) return false;
+      continue;
+    }
+    var names = part.split(/[\s,]+/).filter(Boolean);
+    for (var n = 0; n < names.length; n++) {
+      var i = short.indexOf(names[n].slice(0, 3).toLowerCase());
+      if (i === -1) return false;
+      if (out.days.indexOf(i) === -1) out.days.push(i);
+    }
+  }
+  if (!out.days.length && !out.from) return null;
+  out.days.sort();
+  return out;
+};
+
+window.MENU_SCHEMA_buildSchedule = function (s) {
+  if (!s) return "";
+  var days = (s.days || []).slice().sort().map(function (d) { return window.MENU_SCHEMA_DAYS[d]; }).join(",");
+  var dates = s.from ? (s.to && s.to !== s.from ? s.from + " to " + s.to : s.from) : "";
+  return [days, dates].filter(Boolean).join("; ");
+};
+
+// The local calendar date as "YYYY-MM-DD" (the TV's own clock and time zone).
+window.MENU_SCHEMA_dateKey = function (date) {
+  var d = date || new Date();
+  var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+};
+
+window.MENU_SCHEMA_scheduleActive = function (text, date) {
+  var s = window.MENU_SCHEMA_parseSchedule(text);
+  if (!s) return false;
+  var d = date || new Date();
+  var key = window.MENU_SCHEMA_dateKey(d);
+  if (s.from && (key < s.from || key > s.to)) return false;
+  return !s.days.length || s.days.indexOf(d.getDay()) !== -1;
+};
+
+// Badge on the board: "TUESDAY SPECIAL" for a one-day-a-week special, otherwise "TODAY'S SPECIAL".
+window.MENU_SCHEMA_specialLabel = function (text) {
+  var s = window.MENU_SCHEMA_parseSchedule(text);
+  return s && s.days.length === 1 ? window.MENU_SCHEMA_DAY_NAMES[s.days[0]].toUpperCase() + " SPECIAL" : "TODAY'S SPECIAL";
+};
+
+// Short plain-English version for the editor: "Tue, Thu", "Dec 24", "Tue · Dec 1 to Dec 31".
+window.MENU_SCHEMA_describeSchedule = function (text) {
+  var s = window.MENU_SCHEMA_parseSchedule(text);
+  if (!s) return "";
+  var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var day = function (k) { var q = k.split("-"); return months[parseInt(q[1], 10) - 1] + " " + parseInt(q[2], 10); };
+  var days = s.days.length === 7 ? "Every day" : s.days.map(function (d) { return window.MENU_SCHEMA_DAYS[d]; }).join(", ");
+  var dates = s.from ? (s.to !== s.from ? day(s.from) + " to " + day(s.to) : day(s.from)) : "";
+  return [days, dates].filter(Boolean).join(" · ");
+};
+
 if (typeof module !== "undefined") module.exports = { schema: window.MENU_SCHEMA, sectionOf: window.MENU_SCHEMA_sectionOf };

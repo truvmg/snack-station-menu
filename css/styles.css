@@ -1917,3 +1917,12 @@ kbd {
 
 /* Pasta section header: no pasta photo in the library yet, so the badge circle holds an emoji */
 .header-emoji-badge { display: inline-grid; place-items: center; background: #1C1917; line-height: 1; font-size: 1.15em; }
+
+/* Day specials (js/app.js withTodaysPrice): special price in gold, the regular price crossed out beside it,
+   and a green "TUESDAY SPECIAL" badge so it reads as a deal, not a price change. */
+.item-price-was { font-family: var(--font-mono); font-size: 1.15em; font-weight: 700; color: #CBD5E1;
+  text-decoration: line-through 2px #F87171; margin-right: 0.45em; white-space: nowrap; }
+.item-badge.badge-day-special { background: #15803D !important; color: #FFFFFF !important; border: 1px solid #22C55E !important; }
+
+/* Slideshow TV (?tv=slides): the photo screen stays up the whole time, so the menu never shows underneath. */
+.slides-only .spotlight { opacity: 1; visibility: visible; transition: none; }

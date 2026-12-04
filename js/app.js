@@ -235,6 +235,13 @@ function initUrlParameters() {
     state.autoRotate = true;
   }
 
+  // ?tv=slides: a TV that only plays the spotlight photos and ads from every board, back to back.
+  if (!screenParam && String(params.get("tv") || "").toLowerCase() === "slides") {
+    state.slidesOnly = true;
+    state.autoRotate = false;
+    document.body.classList.add("slides-only");
+  }
+
   // ?tv=1|2|3: this TV shows whatever the menu editor assigned to it (Settings rows TVCount, TV1Boards...).
   // ?screen= wins if both are given, so existing setups keep working.
   const tvParam = parseInt(params.get("tv"), 10);
@@ -498,8 +505,25 @@ async function fetchAndSyncMenu(isInitialLoad = false) {
 function startSyncPolling() {
   if (state.pollTimer) clearInterval(state.pollTimer);
   state.pollTimer = setInterval(() => {
+    // A new day can start or end a day special even when the sheet hasn't changed.
+    if (state.dayKey && state.dayKey !== window.MENU_SCHEMA_dateKey()) {
+      renderActiveBoard();
+      renderTicker();
+    }
     fetchAndSyncMenu(false);
   }, POLLING_INTERVAL_MS);
+}
+
+// DAY SPECIALS: on a day the item's Schedule matches, its SpecialPrice replaces the price and the
+// regular price shows crossed out beside it, with a "TUESDAY SPECIAL" style badge.
+function withTodaysPrice(item) {
+  if (!item.SpecialPrice || !window.MENU_SCHEMA_scheduleActive(item.Schedule)) return item;
+  return { ...item, Price: item.SpecialPrice, RegularPrice: item.Price, SpecialLabel: window.MENU_SCHEMA_specialLabel(item.Schedule) };
+}
+
+// Ticker deals with a Schedule only scroll on those days; deals without one always do.
+function dealShowsToday(deal) {
+  return !deal.schedule || window.MENU_SCHEMA_scheduleActive(deal.schedule);
 }
 
 // ============================================================================
@@ -578,7 +602,7 @@ function parseCSV(csvText) {
     // "Ticker" rows: bottom scrolling deals. Status "Hidden" switches a row off.
     if (boardVal === "ticker") {
       if (statusVal !== "hidden" && (nameVal || descVal)) {
-        result.ticker.push({ label: nameVal, text: descVal, price: rawPrice });
+        result.ticker.push({ label: nameVal, text: descVal, price: rawPrice, schedule: getFieldValue(rawRecord, ["schedule"]) });
       }
       continue;
     }
@@ -608,7 +632,9 @@ function parseCSV(csvText) {
       Badge: getFieldValue(rawRecord, ["badge", "tag", "label"]) || "",
       ComboOption: getFieldValue(rawRecord, ["combooption", "combo", "combodeal"]) || "",
       Spotlight: getFieldValue(rawRecord, ["spotlight", "feature", "featured"]) || "",
-      Photo: getFieldValue(rawRecord, ["photo", "image", "picture"]) || ""
+      Photo: getFieldValue(rawRecord, ["photo", "image", "picture"]) || "",
+      SpecialPrice: formatPrice(getFieldValue(rawRecord, ["specialprice"])),
+      Schedule: getFieldValue(rawRecord, ["schedule"]) || ""
     };
 
     if (item.ItemName.trim()) items.push(item);
@@ -662,6 +688,8 @@ function renderActiveBoard() {
   });
 
   if (boardItems.length === 0) boardItems = state.currentData;
+  state.dayKey = window.MENU_SCHEMA_dateKey();
+  boardItems = boardItems.map(withTodaysPrice);
 
   if (normActive.includes("pizza")) {
     renderPizzaBoard(container, boardItems);
@@ -1111,19 +1139,30 @@ function isSpotlightOn(value) {
 }
 
 function spotlightItems() {
-  const boards = (state.tv ? (state.rotationBoards || []) : state.autoRotate ? BOARDS.map(b => b.key) : [state.activeBoard])
+  const all = state.slidesOnly;
+  const boards = (all || (!state.tv && state.autoRotate) ? BOARDS.map(b => b.key) : state.tv ? (state.rotationBoards || []) : [state.activeBoard])
     .map(b => b.toLowerCase());
   const items = state.currentData.filter(i =>
     boards.includes(String(i.Board || "").trim().toLowerCase()) &&
     isSpotlightOn(i.Spotlight) && photoUrl(i.Photo) &&
     !isItemHidden(i.Status) && !isItemSoldOut(i.Status)
-  ).slice(0, 8);
+  ).map(withTodaysPrice);
   // Promos (finished ads) play after the product photos; "All" shows on every TV.
   const promos = (state.promos || []).filter(p => {
     const target = String(p.Board || "").trim().toLowerCase();
     return photoUrl(p.Photo) && (target === "all" || boards.includes(target));
-  }).slice(0, 3);
-  return items.concat(promos);
+  });
+  // A menu TV caps how many it cycles through; the slideshow TV plays every one.
+  return all ? items.concat(promos) : items.slice(0, 8).concat(promos.slice(0, 3));
+}
+
+// Slideshow TV with nothing to show: say so plainly instead of a blank screen.
+function showSlidesIdle(isEmpty) {
+  const idle = document.getElementById("tv-idle");
+  if (!idle) return;
+  if (isEmpty) document.getElementById("tv-idle-note").textContent = "No spotlight photos or ads yet. In the menu editor, turn on “Show in spotlight” for an item or add an ad.";
+  idle.classList.toggle("is-visible", isEmpty);
+  idle.setAttribute("aria-hidden", isEmpty ? "false" : "true");
 }
 
 function startSpotlightCycle() {
@@ -1132,7 +1171,9 @@ function startSpotlightCycle() {
   // ?spotlight=now starts the first run right away (for previewing on a TV)
   const now = !spotlight.started && new URLSearchParams(location.search).get("spotlight") === "now";
   spotlight.started = true;
-  spotlight.timer = setTimeout(runSpotlight, now ? 1500 : spotlightSeconds("SpotlightMenuSeconds") * 1000);
+  // The slideshow TV has no menu stretch: the next round starts right away (or re-checks every 30 s when empty).
+  const wait = state.slidesOnly ? (spotlightItems().length ? 200 : 30000) : now ? 1500 : spotlightSeconds("SpotlightMenuSeconds") * 1000;
+  spotlight.timer = setTimeout(runSpotlight, wait);
 }
 
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -1152,7 +1193,7 @@ function preloadImage(src) {
 function nextSpotlightBatch() {
   const all = spotlightItems();
   const per = spotlightSeconds("SpotlightPerBreak");
-  if (all.length <= per) return all;
+  if (state.slidesOnly || all.length <= per) return all;
   const start = (spotlight.cursor || 0) % all.length;
   spotlight.cursor = start + per;
   return Array.from({ length: per }, (_, i) => all[(start + i) % all.length]);
@@ -1161,6 +1202,7 @@ function nextSpotlightBatch() {
 async function runSpotlight() {
   const items = nextSpotlightBatch();
   const el = document.getElementById("spotlight");
+  if (state.slidesOnly) showSlidesIdle(!items.length);
   if (!items.length || !el) return startSpotlightCycle();
   spotlight.running = true;
   const seconds = spotlightSeconds("SpotlightPhotoSeconds");
@@ -1196,8 +1238,11 @@ async function runSpotlight() {
     await pause(seconds * 1000);
   }
 
-  el.classList.remove("is-visible");
-  el.setAttribute("aria-hidden", "true");
+  // The slideshow TV keeps the last photo up while the next round loads, so the menu never flashes in.
+  if (!state.slidesOnly) {
+    el.classList.remove("is-visible");
+    el.setAttribute("aria-hidden", "true");
+  }
   spotlight.running = false;
   startSpotlightCycle();
 }
@@ -1385,7 +1430,8 @@ function createItemCardElement(item) {
 
   const badgeSlot = document.createElement("span");
   badgeSlot.className = "item-badge-slot";
-  renderBadgeSlot(badgeSlot, item.Badge, isSoldOut);
+  renderBadgeSlot(badgeSlot, item.SpecialLabel || item.Badge, isSoldOut);
+  if (item.SpecialLabel && !isSoldOut) badgeSlot.firstChild.classList.add("badge-day-special");
   titleRow.appendChild(badgeSlot);
 
   const leader = document.createElement("div");
@@ -1395,6 +1441,13 @@ function createItemCardElement(item) {
 
   const priceWrapper = document.createElement("div");
   priceWrapper.className = "item-price-wrapper";
+  if (item.RegularPrice) {
+    const wasEl = document.createElement("s");
+    wasEl.className = "item-price-was";
+    wasEl.textContent = item.RegularPrice;
+    wasEl.setAttribute("aria-label", `Regular price ${item.RegularPrice}`);
+    priceWrapper.appendChild(wasEl);
+  }
   const priceEl = document.createElement("span");
   priceEl.className = "item-price";
   priceEl.textContent = item.Price;
@@ -1620,7 +1673,8 @@ const TICKER_FIXED_ITEMS = [
 function renderTicker() {
   const el = document.getElementById("ticker-content");
   if (!el) return;
-  const deals = (state.ticker || []).map(t => {
+  state.dayKey = window.MENU_SCHEMA_dateKey();
+  const deals = (state.ticker || []).filter(dealShowsToday).map(t => {
     const label = t.label ? `<span class="highlight">${escapeHTML(t.label.replace(/:$/, ""))}:</span> ` : "";
     const price = t.price ? ` <span class="highlight-price">${escapeHTML(t.price)}</span>` : "";
     return `<span class="ticker-item">${label}${escapeHTML(t.text || "")}${price}</span>`;
