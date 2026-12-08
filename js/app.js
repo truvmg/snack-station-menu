@@ -1100,16 +1100,21 @@ function renderSmoothiesBoard(container, items) {
       </section>
 
       <section class="menu-column col-empanadas-sub" style="flex: 0.6;">
-        <div class="empanadas-callout-header">
-          <div class="brush-banner banner-green"><h2 class="brush-banner-text" style="font-size: 1.05rem;">EMPANADAS</h2></div>
-          <span class="empanada-big-price">${escapeHTML(setting("EmpanadaPrice"))}</span>
-        </div>
-        <div class="empanada-flavors">
-          ${setting("EmpanadaFlavors").split(",").map(f => f.trim()).filter(Boolean).map(f => `<span>• ${escapeHTML(f)}</span>`).join(" ")}
-        </div>
-        <div class="board-feature-image-card" style="height: 60px; margin-top: 0.2rem;">
-          <img src="assets/food/empanadas_crispy.jpg" alt="Hot Crispy Stuffed Empanadas" class="board-feature-img">
-          <div class="feature-tag">🥟 FRESH &amp; CRISPY</div>
+        <div class="feature-slides" id="feature-slides">
+          <div class="feature-slide is-active">
+            <div class="empanadas-callout-header">
+              <div class="brush-banner banner-green"><h2 class="brush-banner-text" style="font-size: 1.05rem;">EMPANADAS</h2></div>
+              <span class="empanada-big-price">${escapeHTML(setting("EmpanadaPrice"))}</span>
+            </div>
+            <div class="empanada-flavors">
+              ${setting("EmpanadaFlavors").split(",").map(f => f.trim()).filter(Boolean).map(f => `<span>• ${escapeHTML(f)}</span>`).join(" ")}
+            </div>
+            <div class="board-feature-image-card" style="height: 60px; margin-top: 0.2rem;">
+              <img src="assets/food/empanadas_crispy.jpg" alt="Hot Crispy Stuffed Empanadas" class="board-feature-img">
+              <div class="feature-tag">🥟 FRESH &amp; CRISPY</div>
+            </div>
+          </div>
+          ${salads.filter(s => photoUrl(s.Photo) && !isItemSoldOut(s.Status)).map(saladSlideHTML).join("")}
         </div>
       </section>
     </div>
@@ -1119,6 +1124,44 @@ function renderSmoothiesBoard(container, items) {
   populateList(document.getElementById("protein-list-1"), proteinCol1);
   populateList(document.getElementById("protein-list-2"), proteinCol2);
   populateList(document.getElementById("salads-list"), salads);
+  startFeatureSlides(document.getElementById("feature-slides"));
+}
+
+// The Empanadas box takes turns with every salad that has a photo (owner request 2026-12-07).
+// Adding a photo to a salad in the editor puts it in the rotation; sold out salads are left out.
+const FEATURE_SLIDE_SECONDS = 8;
+const featureSlides = { timer: null, index: 0 };
+
+function saladSlideHTML(item) {
+  const was = item.RegularPrice ? `<s aria-label="Regular price ${escapeHTML(item.RegularPrice)}">${escapeHTML(item.RegularPrice)}</s>` : "";
+  const tag = item.SpecialLabel || item.Badge || "Fresh Salad";
+  return `
+    <div class="feature-slide">
+      <div class="empanadas-callout-header">
+        <div class="brush-banner banner-red"><h2 class="brush-banner-text">SALADS</h2></div>
+        <span class="empanada-big-price">${was}${escapeHTML(item.Price)}</span>
+      </div>
+      <div class="feature-slide-name">${escapeHTML(item.ItemName)}</div>
+      <div class="board-feature-image-card">
+        <img src="${escapeHTML(photoUrl(item.Photo))}" alt="${escapeHTML(item.ItemName)}" class="board-feature-img">
+        <div class="feature-tag">🥗 ${escapeHTML(String(tag).toUpperCase())}</div>
+      </div>
+    </div>`;
+}
+
+function startFeatureSlides(box) {
+  clearInterval(featureSlides.timer);
+  if (!box) return;
+  const slides = box.querySelectorAll(".feature-slide");
+  if (slides.length < 2) return;
+  // Keep the turn across re-renders (the board redraws when the sheet changes)
+  featureSlides.index %= slides.length;
+  slides.forEach((s, i) => s.classList.toggle("is-active", i === featureSlides.index));
+  featureSlides.timer = setInterval(() => {
+    if (!box.isConnected) return clearInterval(featureSlides.timer);
+    featureSlides.index = (featureSlides.index + 1) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle("is-active", i === featureSlides.index));
+  }, FEATURE_SLIDE_SECONDS * 1000);
 }
 
 // ----------------------------------------------------------------------------

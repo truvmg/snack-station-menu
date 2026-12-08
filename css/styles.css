@@ -1927,3 +1927,30 @@ kbd {
 
 /* Slideshow TV (?tv=slides): the photo screen stays up the whole time, so the menu never shows underneath. */
 .slides-only .spotlight { opacity: 1; visibility: visible; transition: none; }
+
+/* Smoothies board, owner request 2026-12-07 (at the shop): sizes and Power Up text easier to read.
+   Sizes become a row of 3 cells (size on top, price under it) so the text can be big without wrapping. */
+.smoothie-sizes-bar { display: grid !important; grid-template-columns: auto repeat(3, 1fr); align-items: center;
+                      column-gap: 0.4rem; padding: 0.3rem 0.5rem !important; }
+.smoothie-sizes-bar .subbar-dot { display: none; }
+.smoothie-sizes-bar .subbar-badge { font-size: 1.1rem !important; align-self: stretch; display: flex; align-items: center; }
+.smoothie-sizes-bar .size-pill-item { font-size: 1.15rem !important; display: flex; flex-direction: column;
+                                      align-items: center; line-height: 1.1; white-space: nowrap; }
+.smoothie-sizes-bar .size-pill-item strong { font-size: 1.45rem !important; margin-left: 0 !important; }
+.fitness-boost-card .badge-yellow { font-size: 1.2rem !important; }
+.fitness-boost-card .boost-label  { font-size: 1.35rem !important; }
+.fitness-boost-card .boost-price  { font-size: 1.5rem !important; }
+.fitness-boost-card .boost-sub    { font-size: 1.15rem !important; }
+.fitness-boost-card               { gap: 0.3rem; padding: 0.5rem 0.75rem; }
+
+/* Empanadas box takes turns with salads that have a photo (renderFeatureSlides in js/app.js).
+   The slides sit on top of each other in one grid cell and fade. */
+.feature-slides       { display: grid; flex: 1 1 auto; min-height: 0; }
+.feature-slide        { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 0.35rem; min-height: 0;
+                        opacity: 0; transition: opacity 0.8s ease; }
+.feature-slide.is-active { opacity: 1; }
+.feature-slide .board-feature-image-card { flex: 1 1 auto !important; height: auto !important; min-height: 60px; }
+.feature-slide-name   { font-size: 1.6rem; font-weight: 800; color: #FFFFFF; line-height: 1.12;
+                        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); }
+.feature-slide .empanada-big-price s { font-size: 0.6em; color: #CBD5E1; text-decoration-color: #F87171;
+                                       text-decoration-thickness: 2px; margin-right: 0.3em; }
