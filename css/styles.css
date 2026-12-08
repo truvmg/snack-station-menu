@@ -1814,7 +1814,7 @@ kbd {
 .items-list .item-title-row { font-size: 1em !important; }
 .item-name          { font-size: 1.95em !important; line-height: 1.12 !important; }
 .item-price         { font-size: 2.35em !important; line-height: 1 !important; }
-.item-desc          { font-size: 1.15em !important; line-height: 1.25 !important; margin-top: 0.12em !important;
+.item-desc          { font-size: 1.3em !important; line-height: 1.25 !important; margin-top: 0.12em !important;
                       display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; }
 .item-badge         { font-size: 0.9em !important; }
 .item-card          { padding-top: 0.25em !important; padding-bottom: 0.25em !important; }
