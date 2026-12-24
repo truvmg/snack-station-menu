@@ -1196,7 +1196,7 @@ function spotlightItems() {
     return photoUrl(p.Photo) && (target === "all" || boards.includes(target));
   });
   // A menu TV caps how many it cycles through; the slideshow TV plays every one.
-  return all ? items.concat(promos) : items.slice(0, 8).concat(promos.slice(0, 3));
+  return all ? items.concat(promos) : items.slice(0, 16).concat(promos.slice(0, 3));
 }
 
 // Slideshow TV with nothing to show: say so plainly instead of a blank screen.

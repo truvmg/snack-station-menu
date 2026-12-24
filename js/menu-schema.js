@@ -117,7 +117,15 @@ window.MENU_SCHEMA = /* SCHEMA-JSON-START */ {
     { "file": "assets/food/tacos_quesadillas.jpg", "label": "Tacos & quesadillas" },
     { "file": "assets/food/smoothies_5_cups_flat_lids.jpg", "label": "Smoothie cups" },
     { "file": "assets/food/empanadas_crispy.jpg", "label": "Empanadas" },
-    { "file": "assets/food/sodas_ice_cold.jpg", "label": "Ice cold sodas" }
+    { "file": "assets/food/sodas_ice_cold.jpg", "label": "Ice cold sodas" },
+    { "file": "assets/food/salmon.jpg", "label": "Salmon platter" },
+    { "file": "assets/food/pernil.jpg", "label": "Pernil platter" },
+    { "file": "assets/food/grilled_garlic_shrimp.jpg", "label": "Shrimp platter" },
+    { "file": "assets/food/cheeseburger_deluxe.jpg", "label": "Deluxe burger & fries" },
+    { "file": "assets/food/beef_chimi.jpg", "label": "Chimi" },
+    { "file": "assets/food/pepperoni_cheesy_bread.jpg", "label": "Pepperoni cheesy bread" },
+    { "file": "assets/food/chicken_caesar_salad.jpg", "label": "Chicken Caesar salad" },
+    { "file": "assets/food/salmon_salad.jpg", "label": "Salmon salad" }
   ]
 } /* SCHEMA-JSON-END */;
 
